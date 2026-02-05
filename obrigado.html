@@ -1,0 +1,193 @@
+﻿<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TOXIC E-SPORTS — Formulário Enviado</title>
+  <link rel="icon" href="logo.png" type="image/png" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Manrope:wght@300;400;600&display=swap');
+
+    :root {
+      --bg-950: #040806;
+      --bg-900: #07110c;
+      --bg-800: #0c1a12;
+      --green-500: #32ff6a;
+      --green-300: #a7ffbf;
+      --acid-500: #b6ff2e;
+      --ink: #eaffef;
+      --muted: #b7d9c1;
+      --glow: rgba(50, 255, 106, 0.45);
+      --stroke: rgba(50, 255, 106, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 520px at 70% -10%, rgba(50, 255, 106, 0.18), transparent 60%),
+        radial-gradient(900px 700px at -10% 20%, rgba(182, 255, 46, 0.16), transparent 55%),
+        linear-gradient(180deg, var(--bg-950), var(--bg-800) 55%, #030604 100%);
+      font-family: "Manrope", "Segoe UI", sans-serif;
+      overflow-x: hidden;
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+
+    .card {
+      max-width: 720px;
+      margin: 24px;
+      padding: 32px;
+      border-radius: 24px;
+      border: 1px solid var(--stroke);
+      background: rgba(7, 17, 12, 0.78);
+      box-shadow: 0 0 30px rgba(50, 255, 106, 0.18);
+      position: relative;
+      overflow: hidden;
+      animation: rise 0.8s ease-out;
+    }
+
+    .pulse {
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle, rgba(50, 255, 106, 0.18), transparent 60%);
+      opacity: 0.6;
+      animation: pulse 3s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .logo-mark {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 14px;
+      display: block;
+      object-fit: contain;
+      filter: drop-shadow(0 0 14px rgba(50, 255, 106, 0.45));
+      animation: pop 0.7s ease-out 0.15s both, float-logo 3.2s ease-in-out infinite;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-family: "Rajdhani", "Segoe UI", sans-serif;
+      font-size: clamp(28px, 4vw, 40px);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--acid-500);
+      text-shadow: 0 0 22px var(--glow);
+    }
+
+    .name {
+      font-family: "Rajdhani", "Segoe UI", sans-serif;
+      font-size: 20px;
+      letter-spacing: 1px;
+      color: var(--green-300);
+      margin-bottom: 6px;
+    }
+
+    p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-decoration: none;
+      font-family: "Rajdhani", "Segoe UI", sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, var(--green-500), var(--acid-500));
+      color: #03140b;
+      box-shadow: 0 12px 28px rgba(50, 255, 106, 0.3);
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.6); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.05); opacity: 0.8; }
+    }
+
+    @keyframes float-logo {
+      0% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-8px) scale(1.02); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .btn-home {
+      margin-top: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 28px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #6bff5a, #1f8f20 70%);
+      color: #0a1a0a;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      box-shadow: 0 0 18px rgba(57, 255, 20, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn-home:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 26px rgba(57, 255, 20, 0.55);
+    }
+
+    .btn-home:active {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="pulse"></div>
+    <img class="logo-mark" src="logo.png" alt="TOXIC E-SPORTS" />
+    <h1>Formulário Enviado</h1>
+    <div id="nome" class="name"></div>
+    <p id="mensagem">A TOXIC E-SPORTS agradece pela inscrição. Recebemos seus dados e, em breve, entraremos em contato.</p>
+    <a class="btn-home" id="btn-home" href="./index.html" aria-label="Voltar para a página inicial">Voltar ao site</a>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const nome = params.get('nome') || localStorage.getItem('toxic_nome');
+    if (nome) {
+      document.getElementById('nome').textContent = `Olá, ${nome}!`;
+    }
+
+    const btnHome = document.getElementById('btn-home');
+    if (btnHome) {
+      btnHome.addEventListener('click', (event) => {
+        event.preventDefault();
+        window.location.href = './index.html';
+      });
+    }
+  </script>
+</body>
+</html>
