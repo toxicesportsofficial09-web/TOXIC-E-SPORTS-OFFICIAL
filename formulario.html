@@ -1,0 +1,757 @@
+﻿<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TOXIC E-SPORTS — Formulário de Recrutamento</title>
+  <link rel="icon" href="logo.png" type="image/png" />
+  <style>
+    :root {
+      --toxic-950: #040907;
+      --toxic-900: #07110c;
+      --toxic-800: #0b1a11;
+      --toxic-700: #0f2317;
+      --bg-image: url('background.jpg');
+      --toxic-500: #39ff14;
+      --toxic-400: #29e85c;
+      --toxic-300: #b6ff8a;
+      --acid-500: #d9ff2b;
+      --ink: #eaffef;
+      --muted: #b7d9c1;
+      --glow: rgba(57, 255, 20, 0.6);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: "Bebas Neue", "Oswald", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(3, 6, 4, 0.82), rgba(3, 6, 4, 0.92)),
+        var(--bg-image) center/cover fixed no-repeat;
+      background-color: #030604;
+      overflow-x: hidden;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+      z-index: 1;
+    }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0) 0,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.25) 3px
+      );
+      opacity: 0.08;
+      mix-blend-mode: soft-light;
+      z-index: 1;
+      filter: blur(0.6px);
+      animation: scan 10s linear infinite;
+    }
+
+    .acid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.32;
+      background:
+        radial-gradient(600px 280px at 15% 12%, rgba(57, 255, 20, 0.18), transparent 60%),
+        radial-gradient(500px 260px at 85% 18%, rgba(217, 255, 43, 0.14), transparent 62%),
+        radial-gradient(500px 260px at 70% 80%, rgba(57, 255, 20, 0.12), transparent 60%),
+        linear-gradient(120deg, rgba(9, 20, 12, 0.8), rgba(5, 10, 7, 0.6));
+      background-size: 140% 140%;
+      background-position: 0 0, 100% 0, 60% 80%, 0 0;
+      filter: blur(0.2px);
+      animation: haze 16s ease-in-out infinite;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand img {
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 28px rgba(57, 255, 20, 0.9));
+      background: none;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+    }
+
+    .brand .name {
+      font-size: 24px;
+      color: var(--toxic-300);
+      text-shadow: 0 0 14px rgba(57, 255, 20, 0.55);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-decoration: none;
+      font-family: "Montserrat", "Segoe UI", sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: 0.2s ease;
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--toxic-500), var(--acid-500));
+      color: #03140b;
+      box-shadow: 0 12px 30px rgba(57, 255, 20, 0.4);
+      text-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn.secondary {
+      background: rgba(7, 17, 12, 0.7);
+      color: var(--toxic-300);
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .title {
+      margin: 48px 0 14px;
+      font-size: clamp(36px, 5vw, 56px);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--acid-500);
+      text-shadow: 0 0 28px var(--glow);
+      animation: titleGlow 3s ease-in-out infinite;
+    }
+
+    .subtitle {
+      font-family: "Montserrat", "Segoe UI", sans-serif;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+      max-width: 700px;
+    }
+
+    .form-wrap {
+      margin-top: 28px;
+      padding: 28px;
+      border-radius: 22px;
+      border: 1px solid rgba(57, 255, 20, 0.35);
+      background: linear-gradient(120deg, rgba(7, 18, 10, 0.9), rgba(7, 20, 12, 0.8));
+      box-shadow: 0 0 35px rgba(57, 255, 20, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-wrap::before,
+    .form-wrap::after {
+      content: "";
+      position: absolute;
+      inset: -20px;
+      border-radius: 26px;
+      background:
+        radial-gradient(160px 80px at 15% 15%, rgba(57, 255, 20, 0.18), transparent 70%),
+        radial-gradient(160px 80px at 85% 20%, rgba(57, 255, 20, 0.12), transparent 72%),
+        radial-gradient(160px 80px at 20% 85%, rgba(57, 255, 20, 0.12), transparent 75%);
+      filter: blur(12px);
+      opacity: 0.5;
+      pointer-events: none;
+      animation: smokeFloat 14s ease-in-out infinite;
+    }
+
+    .form-wrap::after {
+      inset: -28px;
+      opacity: 0.35;
+      animation-duration: 18s;
+      animation-delay: -5s;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      font-family: "Montserrat", "Segoe UI", sans-serif;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--toxic-300);
+      font-weight: 700;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(57, 255, 20, 0.25);
+      background: rgba(4, 10, 6, 0.9);
+      color: var(--ink);
+      outline: none;
+      font-size: 14px;
+      box-shadow: inset 0 0 12px rgba(57, 255, 20, 0.08);
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: rgba(57, 255, 20, 0.7);
+      box-shadow: 0 0 0 2px rgba(57, 255, 20, 0.25), 0 0 16px rgba(57, 255, 20, 0.25);
+    }
+
+    .field input::placeholder {
+      color: rgba(234, 255, 239, 0.5);
+    }
+
+    .form-actions {
+      margin-top: 16px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .status-overlay {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(3, 6, 4, 0.75);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 5;
+    }
+
+    .status-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .status-card {
+      padding: 26px 30px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(7, 17, 12, 0.9);
+      color: var(--ink);
+      text-align: center;
+      max-width: 420px;
+      box-shadow: 0 0 24px rgba(50, 255, 106, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .status-card::before,
+    .status-card::after {
+      content: "";
+      position: absolute;
+      inset: -18px;
+      border-radius: 24px;
+      background:
+        radial-gradient(120px 60px at 15% 10%, rgba(57, 255, 20, 0.18), transparent 70%),
+        radial-gradient(120px 70px at 85% 20%, rgba(57, 255, 20, 0.12), transparent 72%);
+      filter: blur(12px);
+      opacity: 0.5;
+      pointer-events: none;
+      animation: smokeFloat 12s ease-in-out infinite;
+    }
+
+    .status-card::after {
+      inset: -26px;
+      opacity: 0.35;
+      animation-duration: 16s;
+      animation-delay: -4s;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      border: 4px solid rgba(50, 255, 106, 0.2);
+      border-top-color: var(--acid-500);
+      margin: 0 auto 12px;
+      animation: spin 1s linear infinite;
+    }
+
+    .status-text {
+      font-family: "Montserrat", "Segoe UI", sans-serif;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .status-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .status-btn {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(7, 17, 12, 0.8);
+      color: var(--toxic-300);
+      font-family: "Montserrat", "Segoe UI", sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes haze {
+      0% { background-position: 0 0, 100% 0, 60% 80%, 0 0; }
+      50% { background-position: 18% 10%, 85% 6%, 45% 92%, 0 0; }
+      100% { background-position: 0 0, 100% 0, 60% 80%, 0 0; }
+    }
+
+    @keyframes scan {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(4px); }
+    }
+
+    @keyframes titleGlow {
+      0% {
+        text-shadow: 0 0 16px rgba(57, 255, 20, 0.28), 0 0 28px rgba(57, 255, 20, 0.2);
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
+      }
+      50% {
+        text-shadow: 0 0 26px rgba(57, 255, 20, 0.6), 0 0 48px rgba(57, 255, 20, 0.3);
+        transform: translateY(-0.5px) scale(1.006);
+        filter: brightness(1.03);
+      }
+      100% {
+        text-shadow: 0 0 16px rgba(57, 255, 20, 0.28), 0 0 28px rgba(57, 255, 20, 0.2);
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
+      }
+    }
+
+    @keyframes smokeFloat {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(10px, -8px, 0) scale(1.02); }
+      100% { transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scanlines,
+      .acid,
+      .form-wrap::before,
+      .form-wrap::after,
+      .status-card::before,
+      .status-card::after,
+      .title {
+        will-change: transform;
+      }
+
+      .scanlines {
+        opacity: 0.08;
+        animation-duration: 7s;
+      }
+
+      .acid {
+        opacity: 0.12;
+        animation-duration: 18s;
+      }
+
+      .form-wrap::before,
+      .form-wrap::after,
+      .status-card::before,
+      .status-card::after {
+        filter: blur(14px);
+        opacity: 0.25;
+        animation-duration: 24s;
+      }
+
+      .title {
+        animation-duration: 4s;
+      }
+    }
+
+    footer {
+      margin-top: 48px;
+      text-align: center;
+      font-family: "Montserrat", "Segoe UI", sans-serif;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      header { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        background-attachment: scroll;
+      }
+
+      header {
+        gap: 14px;
+      }
+
+      .brand img {
+        width: 56px;
+        height: 56px;
+      }
+
+      .title {
+        margin-top: 36px;
+        font-size: clamp(28px, 7vw, 40px);
+      }
+
+      .form-wrap {
+        padding: 20px;
+        box-shadow: none;
+      }
+
+      .btn {
+        padding: 10px 14px;
+      }
+
+      .scanlines,
+      .acid,
+      .form-wrap::before,
+      .form-wrap::after,
+      .status-card::before,
+      .status-card::after,
+      .title {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="acid"></div>
+  <div class="grain"></div>
+  <div class="scanlines"></div>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="index.html" aria-label="Voltar para o início">
+        <img src="logo.png" alt="Logo TOXIC E-SPORTS" />
+        <div class="name">TOXIC E-SPORTS</div>
+      </a>
+      <a class="btn secondary" href="index.html">Voltar</a>
+    </header>
+
+    <h1 class="title">Operacao Recrutamento</h1>
+    <p class="subtitle">
+      Preencha com precisao. Após a analise, entraremos em contato para a realizacao do teste.
+    </p>
+
+    <section class="form-wrap">
+      <form id="recrutamento-form" class="form-grid">
+        <div class="field">
+          <label for="nome">Nome (Nickname no jogo)</label>
+          <input id="nome" name="nome" type="text" placeholder="Nickname no jogo" required />
+        </div>
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" placeholder="seuemail@email.com" required />
+        </div>
+        <div class="field">
+          <label for="whats">WhatsApp</label>
+          <input id="whats" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(11) 9 0000-0000" required />
+        </div>
+        <div class="field">
+          <label for="ml-id">ID Mobile Legends</label>
+          <input id="ml-id" name="ml_id" type="text" inputmode="numeric" placeholder="Seu ID (somente números)" required />
+        </div>
+        <div class="field">
+          <label for="ml-server">Server</label>
+          <input id="ml-server" name="ml_server" type="text" inputmode="numeric" placeholder="Ex.: 5011" required />
+        </div>
+        <div class="field">
+          <label for="elo">Elo Máximo</label>
+          <select id="elo" name="elo_maximo" required>
+            <option value="">Selecione</option>
+            <option>Warrior</option>
+            <option>Elite</option>
+            <option>Master</option>
+            <option>Grandmaster</option>
+            <option>Epic</option>
+            <option>Legend</option>
+            <option>Mythic</option>
+            <option>Mythical Glory</option>
+            <option>Mythical Immortal</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="stars">Máximo de Estrelas</label>
+          <input id="stars" name="max_estrelas" type="text" inputmode="numeric" placeholder="Ex.: 85" required />
+        </div>
+        <div class="field">
+          <label for="wr">WR% (Rank)</label>
+          <input id="wr" name="wr_rank" type="text" inputmode="numeric" placeholder="Ex.: 62" required />
+        </div>
+        <div class="field">
+          <label for="rota">Rota Principal</label>
+          <select id="rota" name="rota" required>
+            <option value="">Selecione</option>
+            <option>Gold Lane</option>
+            <option>EXP Lane</option>
+            <option>Mid Lane</option>
+            <option>Jungle</option>
+            <option>Roam/Suporte</option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn primary" type="submit">Enviar Dados</button>
+          <button class="btn secondary" type="reset">Limpar</button>
+        </div>
+      </form>
+    </section>
+
+    <footer>
+      Copyright © 2026 TOXIC E-SPORTS. Todos os direitos reservados.
+    </footer>
+  </div>
+  <div id="status" class="status-overlay" aria-live="polite">
+    <div class="status-card">
+      <div class="spinner"></div>
+      <div class="status-text" id="status-text">Enviando dados... aguarde.</div>
+      <div class="status-actions">
+        <button id="status-retry" class="status-btn" type="button">Tentar novamente</button>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>
+    const SERVICE_ID = 'service_dh0p16u';
+    const TEMPLATE_USER = 'template_f386wbn';
+    const TEMPLATE_ADMIN = 'template_46me6go';
+    const PUBLIC_KEY = '1bQHgwmeZw_UJsm0V';
+
+    emailjs.init(PUBLIC_KEY);
+
+    const form = document.getElementById('recrutamento-form');
+    const status = document.getElementById('status');
+    const statusText = document.getElementById('status-text');
+    const statusRetry = document.getElementById('status-retry');
+    const inputWhats = document.getElementById('whats');
+    const inputMlId = document.getElementById('ml-id');
+    const inputMlServer = document.getElementById('ml-server');
+    const inputStars = document.getElementById('stars');
+    const inputWr = document.getElementById('wr');
+
+    const showStatus = (message, spinning = true, showRetry = null) => {
+      statusText.textContent = message;
+      status.classList.add('active');
+      const spinner = status.querySelector('.spinner');
+      spinner.style.display = spinning ? 'block' : 'none';
+      if (showRetry === null) {
+        showRetry = !spinning;
+      }
+      statusRetry.style.display = showRetry ? 'inline-flex' : 'none';
+    };
+
+    const digitsOnly = (value) => String(value || '').replace(/\D/g, '');
+
+    const formatWhatsapp = (value) => {
+      const digits = digitsOnly(value).slice(0, 11);
+      if (!digits) return '';
+      const ddd = digits.slice(0, 2);
+      const ninth = digits.slice(2, 3);
+      const part1 = digits.slice(3, 7);
+      const part2 = digits.slice(7, 11);
+      let formatted = '(' + ddd;
+      if (digits.length >= 2) formatted += ')';
+      if (digits.length >= 3) formatted += ' ' + ninth;
+      if (digits.length >= 4) formatted += ' ' + part1;
+      if (digits.length >= 8) formatted += '-' + part2;
+      return formatted;
+    };
+
+    if (inputWhats) {
+      inputWhats.addEventListener('input', () => {
+        const formatted = formatWhatsapp(inputWhats.value);
+        inputWhats.value = formatted;
+      });
+    }
+
+    const bindDigitsOnly = (input) => {
+      if (!input) return;
+      input.addEventListener('input', () => {
+        input.value = digitsOnly(input.value);
+      });
+    };
+
+    bindDigitsOnly(inputMlId);
+    bindDigitsOnly(inputMlServer);
+    bindDigitsOnly(inputStars);
+    bindDigitsOnly(inputWr);
+
+    statusRetry.addEventListener('click', () => {
+      status.classList.remove('active');
+    });
+
+    const validatePayload = (payload) => {
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email);
+      const whatsappOk = /^[0-9+()\-\s]{8,20}$/.test(payload.whatsapp);
+      const estrelasRaw = String(payload.max_estrelas || '').trim();
+      const estrelasNorm = estrelasRaw.replace(/[^\d]/g, '');
+      const estrelasOk = estrelasNorm !== '' && Number.isFinite(Number(estrelasNorm)) && Number(estrelasNorm) >= 0;
+
+      if (!payload.nome) return 'Informe o nome completo.';
+      if (!emailOk) return 'Informe um e-mail válido.';
+      if (!whatsappOk) return 'Informe um WhatsApp válido.';
+      if (!payload.ml_id) return 'Informe o ID do Mobile Legends.';
+      if (!payload.ml_server) return 'Informe o servidor.';
+      if (!payload.elo_maximo) return 'Selecione o elo máximo.';
+      if (!estrelasOk) return 'Informe o máximo de estrelas (número).';
+      if (!payload.wr_rank) return 'Informe a taxa de WR da rank.';
+      if (!payload.rota) return 'Selecione a rota principal.';
+      return null;
+    };
+
+    const buildRadioactiveHtml = (nome) => [
+      '<div style="background:#040806;color:#eaffef;padding:24px;border-radius:14px;font-family:Arial,sans-serif">',
+      '  <h2 style="color:#d9ff2b;margin:0 0 8px;text-transform:uppercase;letter-spacing:1px">',
+      '    Inscrição Confirmada',
+      '  </h2>',
+      '  <p style="margin:0 0 10px">Olá, <b style="color:#39ff14">' + nome + '</b>!</p>',
+      '  <p style="margin:0 0 12px;color:#b7d9c1">',
+      '    A TOXIC E-SPORTS agradece pela inscrição. Recebemos seus dados e, em breve, entraremos em contato.',
+      '  </p>',
+      '  <div style="height:2px;background:linear-gradient(90deg,transparent,#39ff14,transparent);margin:16px 0"></div>',
+      '  <p style="margin:0;color:#7aa07f;font-size:12px">Se você não realizou esta inscrição, ignore este e-mail.</p>',
+      '</div>'
+    ].join('');
+
+    const buildAdminMessageText = (p) => [
+      'Nome: ' + p.nome,
+      'Email: ' + p.email,
+      'WhatsApp: ' + p.whatsapp,
+      'ID ML: ' + p.ml_id,
+      'Servidor: ' + p.ml_server,
+      'Elo Máximo: ' + p.elo_maximo,
+      'Máximo de Estrelas: ' + p.max_estrelas,
+      'WR Rank: ' + p.wr_rank,
+      'Rota: ' + p.rota,
+    ].join('\\n');
+
+    const buildAdminMessageHtml = (p) => [
+      '<div style="font-family:Arial,sans-serif;line-height:1.5">',
+      '  <h2 style="margin:0 0 10px;color:#39ff14">Novo candidato — TOXIC E-SPORTS</h2>',
+      '  <table style="border-collapse:collapse;width:100%">',
+      '    <tr><td><b>Nome:</b></td><td>' + p.nome + '</td></tr>',
+      '    <tr><td><b>Email:</b></td><td>' + p.email + '</td></tr>',
+      '    <tr><td><b>WhatsApp:</b></td><td>' + p.whatsapp + '</td></tr>',
+      '    <tr><td><b>ID ML:</b></td><td>' + p.ml_id + '</td></tr>',
+      '    <tr><td><b>Servidor:</b></td><td>' + p.ml_server + '</td></tr>',
+      '    <tr><td><b>Elo Máximo:</b></td><td>' + p.elo_maximo + '</td></tr>',
+      '    <tr><td><b>Máximo de Estrelas:</b></td><td>' + p.max_estrelas + '</td></tr>',
+      '    <tr><td><b>WR Rank:</b></td><td>' + p.wr_rank + '</td></tr>',
+      '    <tr><td><b>Rota:</b></td><td>' + p.rota + '</td></tr>',
+      '  </table>',
+      '</div>'
+    ].join('');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      showStatus('Enviando dados... aguarde.', true);
+
+      const data = new FormData(form);
+      const payload = {
+        nome: String(data.get('nome') || '').trim(),
+        email: String(data.get('email') || '').trim(),
+        whatsapp: String(data.get('whatsapp') || '').trim(),
+        ml_id: digitsOnly(String(data.get('ml_id') || '').trim()),
+        ml_server: digitsOnly(String(data.get('ml_server') || '').trim()),
+        elo_maximo: String(data.get('elo_maximo') || '').trim(),
+        max_estrelas: String(data.get('max_estrelas') || '').trim(),
+        wr_rank: digitsOnly(String(data.get('wr_rank') || '').trim()),
+        rota: String(data.get('rota') || '').trim(),
+      };
+
+      if (payload.max_estrelas) {
+        payload.max_estrelas = String(payload.max_estrelas).replace(/[^\d]/g, '');
+      }
+
+      const validationError = validatePayload(payload);
+      if (validationError) {
+        showStatus(validationError, false);
+        return;
+      }
+
+      try {
+        const paramsUser = {
+          subject: 'Inscrição Recrutamento Toxic E-sports',
+          name: payload.nome,
+          email: payload.email,
+          message: buildRadioactiveHtml(payload.nome),
+        };
+
+        const paramsAdmin = {
+          subject: 'Novo candidato — ' + payload.nome,
+          name: payload.nome,
+          email: payload.email,
+          message: buildAdminMessageText(payload),
+          message_html: buildAdminMessageHtml(payload),
+        };
+
+        await emailjs.send(SERVICE_ID, TEMPLATE_ADMIN, paramsAdmin);
+        await emailjs.send(SERVICE_ID, TEMPLATE_USER, paramsUser);
+
+        localStorage.setItem('toxic_nome', payload.nome);
+        showStatus('Dados enviados. Redirecionando...', false, false);
+        setTimeout(() => {
+          window.location.href = 'obrigado.html?nome=' + encodeURIComponent(payload.nome);
+        }, 1600);
+      } catch (err) {
+        console.error(err);
+        showStatus('Erro ao enviar. Tente novamente.', false);
+        setTimeout(() => status.classList.remove('active'), 2500);
+      }
+    });
+  </script>
+</body>
+</html>
+
+
