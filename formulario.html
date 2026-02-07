@@ -387,30 +387,7 @@
       .status-card::before,
       .status-card::after,
       .title {
-        will-change: transform;
-      }
-
-      .scanlines {
-        opacity: 0.08;
-        animation-duration: 7s;
-      }
-
-      .acid {
-        opacity: 0.12;
-        animation-duration: 18s;
-      }
-
-      .form-wrap::before,
-      .form-wrap::after,
-      .status-card::before,
-      .status-card::after {
-        filter: blur(14px);
-        opacity: 0.25;
-        animation-duration: 24s;
-      }
-
-      .title {
-        animation-duration: 4s;
+        animation: none !important;
       }
     }
 
@@ -488,7 +465,7 @@
     </p>
 
     <section class="form-wrap">
-      <form id="recrutamento-form" class="form-grid">
+      <form id="recrutamento-form" class="form-grid" action="/apply" method="post">
         <div class="field">
           <label for="nome">Nome (Nickname no jogo)</label>
           <input id="nome" name="nome" type="text" placeholder="Nickname no jogo" required />
@@ -564,19 +541,12 @@
       </div>
     </div>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script>
-    const SERVICE_ID = 'service_dh0p16u';
-    const TEMPLATE_USER = 'template_f386wbn';
-    const TEMPLATE_ADMIN = 'template_46me6go';
-    const PUBLIC_KEY = '1bQHgwmeZw_UJsm0V';
-
-    emailjs.init(PUBLIC_KEY);
-
     const form = document.getElementById('recrutamento-form');
     const status = document.getElementById('status');
     const statusText = document.getElementById('status-text');
     const statusRetry = document.getElementById('status-retry');
+    const submitButton = form ? form.querySelector('button[type="submit"]') : null;
     const inputWhats = document.getElementById('whats');
     const inputMlId = document.getElementById('ml-id');
     const inputMlServer = document.getElementById('ml-server');
@@ -592,6 +562,16 @@
         showRetry = !spinning;
       }
       statusRetry.style.display = showRetry ? 'inline-flex' : 'none';
+    };
+
+    const hideStatus = () => {
+      status.classList.remove('active');
+    };
+
+    const setSubmitting = (isSubmitting) => {
+      if (!submitButton) return;
+      submitButton.disabled = isSubmitting;
+      submitButton.textContent = isSubmitting ? 'Enviando...' : 'Enviar Dados';
     };
 
     const digitsOnly = (value) => String(value || '').replace(/\D/g, '');
@@ -630,80 +610,49 @@
     bindDigitsOnly(inputStars);
     bindDigitsOnly(inputWr);
 
-    statusRetry.addEventListener('click', () => {
-      status.classList.remove('active');
-    });
+    statusRetry.addEventListener('click', hideStatus);
 
     const validatePayload = (payload) => {
       const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email);
       const whatsappOk = /^[0-9+()\-\s]{8,20}$/.test(payload.whatsapp);
       const estrelasRaw = String(payload.max_estrelas || '').trim();
       const estrelasNorm = estrelasRaw.replace(/[^\d]/g, '');
-      const estrelasOk = estrelasNorm !== '' && Number.isFinite(Number(estrelasNorm)) && Number(estrelasNorm) >= 0;
+      const estrelasValue = Number(estrelasNorm);
+      const estrelasOk = estrelasNorm !== '' && Number.isFinite(estrelasValue) && estrelasValue >= 0 && estrelasValue <= 999;
+      const wrNorm = digitsOnly(payload.wr_rank);
+      const wrValue = Number(wrNorm);
+      const wrOk = wrNorm !== '' && Number.isFinite(wrValue) && wrValue >= 0 && wrValue <= 100;
+      const mlIdOk = /^\d{4,20}$/.test(payload.ml_id);
+      const mlServerOk = /^\d{3,8}$/.test(payload.ml_server);
 
       if (!payload.nome) return 'Informe o nome completo.';
       if (!emailOk) return 'Informe um e-mail válido.';
       if (!whatsappOk) return 'Informe um WhatsApp válido.';
-      if (!payload.ml_id) return 'Informe o ID do Mobile Legends.';
-      if (!payload.ml_server) return 'Informe o servidor.';
+      if (!mlIdOk) return 'Informe um ID Mobile Legends válido.';
+      if (!mlServerOk) return 'Informe um servidor válido.';
       if (!payload.elo_maximo) return 'Selecione o elo máximo.';
       if (!estrelasOk) return 'Informe o máximo de estrelas (número).';
-      if (!payload.wr_rank) return 'Informe a taxa de WR da rank.';
+      if (!wrOk) return 'Informe um WR% entre 0 e 100.';
       if (!payload.rota) return 'Selecione a rota principal.';
       return null;
     };
 
-    const buildRadioactiveHtml = (nome) => [
-      '<div style="background:#040806;color:#eaffef;padding:24px;border-radius:14px;font-family:Arial,sans-serif">',
-      '  <h2 style="color:#d9ff2b;margin:0 0 8px;text-transform:uppercase;letter-spacing:1px">',
-      '    Inscrição Confirmada',
-      '  </h2>',
-      '  <p style="margin:0 0 10px">Olá, <b style="color:#39ff14">' + nome + '</b>!</p>',
-      '  <p style="margin:0 0 12px;color:#b7d9c1">',
-      '    A TOXIC E-SPORTS agradece pela inscrição. Recebemos seus dados e, em breve, entraremos em contato.',
-      '  </p>',
-      '  <div style="height:2px;background:linear-gradient(90deg,transparent,#39ff14,transparent);margin:16px 0"></div>',
-      '  <p style="margin:0;color:#7aa07f;font-size:12px">Se você não realizou esta inscrição, ignore este e-mail.</p>',
-      '</div>'
-    ].join('');
-
-    const buildAdminMessageText = (p) => [
-      'Nome: ' + p.nome,
-      'Email: ' + p.email,
-      'WhatsApp: ' + p.whatsapp,
-      'ID ML: ' + p.ml_id,
-      'Servidor: ' + p.ml_server,
-      'Elo Máximo: ' + p.elo_maximo,
-      'Máximo de Estrelas: ' + p.max_estrelas,
-      'WR Rank: ' + p.wr_rank,
-      'Rota: ' + p.rota,
-    ].join('\\n');
-
-    const buildAdminMessageHtml = (p) => [
-      '<div style="font-family:Arial,sans-serif;line-height:1.5">',
-      '  <h2 style="margin:0 0 10px;color:#39ff14">Novo candidato — TOXIC E-SPORTS</h2>',
-      '  <table style="border-collapse:collapse;width:100%">',
-      '    <tr><td><b>Nome:</b></td><td>' + p.nome + '</td></tr>',
-      '    <tr><td><b>Email:</b></td><td>' + p.email + '</td></tr>',
-      '    <tr><td><b>WhatsApp:</b></td><td>' + p.whatsapp + '</td></tr>',
-      '    <tr><td><b>ID ML:</b></td><td>' + p.ml_id + '</td></tr>',
-      '    <tr><td><b>Servidor:</b></td><td>' + p.ml_server + '</td></tr>',
-      '    <tr><td><b>Elo Máximo:</b></td><td>' + p.elo_maximo + '</td></tr>',
-      '    <tr><td><b>Máximo de Estrelas:</b></td><td>' + p.max_estrelas + '</td></tr>',
-      '    <tr><td><b>WR Rank:</b></td><td>' + p.wr_rank + '</td></tr>',
-      '    <tr><td><b>Rota:</b></td><td>' + p.rota + '</td></tr>',
-      '  </table>',
-      '</div>'
-    ].join('');
+    const getApiEndpoint = () => {
+      if (window.location.protocol === 'file:') {
+        return 'http://localhost:3000/api/inscricao';
+      }
+      return '/api/inscricao';
+    };
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      setSubmitting(true);
       showStatus('Enviando dados... aguarde.', true);
 
       const data = new FormData(form);
       const payload = {
         nome: String(data.get('nome') || '').trim(),
-        email: String(data.get('email') || '').trim(),
+        email: String(data.get('email') || '').trim().toLowerCase(),
         whatsapp: String(data.get('whatsapp') || '').trim(),
         ml_id: digitsOnly(String(data.get('ml_id') || '').trim()),
         ml_server: digitsOnly(String(data.get('ml_server') || '').trim()),
@@ -720,27 +669,27 @@
       const validationError = validatePayload(payload);
       if (validationError) {
         showStatus(validationError, false);
+        setSubmitting(false);
         return;
       }
 
       try {
-        const paramsUser = {
-          subject: 'Inscrição Recrutamento Toxic E-sports',
-          name: payload.nome,
-          email: payload.email,
-          message: buildRadioactiveHtml(payload.nome),
-        };
+        const response = await fetch(getApiEndpoint(), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
 
-        const paramsAdmin = {
-          subject: 'Novo candidato — ' + payload.nome,
-          name: payload.nome,
-          email: payload.email,
-          message: buildAdminMessageText(payload),
-          message_html: buildAdminMessageHtml(payload),
-        };
-
-        await emailjs.send(SERVICE_ID, TEMPLATE_ADMIN, paramsAdmin);
-        await emailjs.send(SERVICE_ID, TEMPLATE_USER, paramsUser);
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const msg = typeof result.error === 'string' && result.error
+            ? result.error
+            : 'Erro ao enviar. Tente novamente.';
+          throw new Error(msg);
+        }
 
         localStorage.setItem('toxic_nome', payload.nome);
         showStatus('Dados enviados. Redirecionando...', false, false);
@@ -749,9 +698,14 @@
         }, 1600);
       } catch (err) {
         console.error(err);
-        showStatus('Erro ao enviar. Tente novamente.', false);
-        setTimeout(() => status.classList.remove('active'), 2500);
+        showStatus(err.message || 'Erro ao enviar. Tente novamente.', false);
+      } finally {
+        setSubmitting(false);
       }
+    });
+
+    form.addEventListener('reset', () => {
+      setTimeout(hideStatus, 0);
     });
   </script>
 </body>

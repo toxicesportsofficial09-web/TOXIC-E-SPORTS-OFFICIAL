@@ -1,0 +1,4 @@
+﻿node_modules/
+.env
+envios.csv
+npm-debug.log*

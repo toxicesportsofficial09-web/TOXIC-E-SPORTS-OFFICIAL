@@ -44,19 +44,22 @@ const {
   PORT = 3000,
 } = process.env;
 
-if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS) {
-  console.warn('SMTP_* não definidos. Configure no .env');
+const smtpConfigured = Boolean(SMTP_HOST && SMTP_PORT && SMTP_USER && SMTP_PASS);
+if (!smtpConfigured) {
+  console.warn('SMTP_* não definidos. Inscrições serão salvas sem envio de e-mail.');
 }
 
-const transporter = nodemailer.createTransport({
-  host: SMTP_HOST,
-  port: Number(SMTP_PORT),
-  secure: Number(SMTP_PORT) === 465,
-  auth: {
-    user: SMTP_USER,
-    pass: SMTP_PASS,
-  },
-});
+const transporter = smtpConfigured
+  ? nodemailer.createTransport({
+      host: SMTP_HOST,
+      port: Number(SMTP_PORT),
+      secure: Number(SMTP_PORT) === 465,
+      auth: {
+        user: SMTP_USER,
+        pass: SMTP_PASS,
+      },
+    })
+  : null;
 
 const CSV_PATH = path.join(__dirname, 'envios.csv');
 
@@ -119,21 +122,37 @@ const createError = (status, message) => Object.assign(new Error(message), { sta
 
 const normalizeAndValidate = (data) => {
   const nome = String(data.nome || '').trim();
-  const email = String(data.email || '').trim();
+  const email = String(data.email || '').trim().toLowerCase();
   const whatsapp = String(data.whatsapp || '').trim();
-  const mlId = String(data.ml_id || '').trim();
-  const mlServer = String(data.ml_server || '').trim();
+  const mlId = String(data.ml_id || '').trim().replace(/[^\d]/g, '');
+  const mlServer = String(data.ml_server || '').trim().replace(/[^\d]/g, '');
   const eloMaximo = String(data.elo_maximo || '').trim();
   const maxEstrelasRaw = String(data.max_estrelas || '').trim();
   const maxEstrelas = maxEstrelasRaw.replace(/[^\d]/g, '');
-  const wrRank = String(data.wr_rank || '').trim();
+  const wrRankRaw = String(data.wr_rank || '').trim();
+  const wrRank = wrRankRaw.replace(/[^\d]/g, '');
   const rota = String(data.rota || '').trim();
 
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const whatsappOk = /^[0-9+()\-\s]{8,20}$/.test(whatsapp);
-  const estrelasOk = maxEstrelas !== '' && Number.isFinite(Number(maxEstrelas)) && Number(maxEstrelas) >= 0;
+  const mlIdOk = /^\d{4,20}$/.test(mlId);
+  const mlServerOk = /^\d{3,8}$/.test(mlServer);
+  const estrelasNumber = Number(maxEstrelas);
+  const estrelasOk = maxEstrelas !== '' && Number.isFinite(estrelasNumber) && estrelasNumber >= 0 && estrelasNumber <= 999;
+  const wrNumber = Number(wrRank);
+  const wrOk = wrRank !== '' && Number.isFinite(wrNumber) && wrNumber >= 0 && wrNumber <= 100;
 
-  if (!nome || !emailOk || !whatsappOk || !mlId || !mlServer || !eloMaximo || !estrelasOk || !wrRank || !rota) {
+  if (
+    !nome ||
+    !emailOk ||
+    !whatsappOk ||
+    !mlIdOk ||
+    !mlServerOk ||
+    !eloMaximo ||
+    !estrelasOk ||
+    !wrOk ||
+    !rota
+  ) {
     throw createError(400, 'Dados inválidos. Verifique os campos e tente novamente.');
   }
 
@@ -174,7 +193,7 @@ const readLastSubmission = async (email) => {
     for (let i = lines.length - 1; i >= 1; i--) {
       const row = parseCsvLine(lines[i]);
       const rowEmail = row[3];
-      if (rowEmail && rowEmail === email) {
+      if (rowEmail && rowEmail.toLowerCase() === email.toLowerCase()) {
         return row[0];
       }
     }
@@ -229,21 +248,25 @@ const processSubmission = async (payload) => {
     </div>
   `;
 
-  await transporter.sendMail({
-    from: FROM_EMAIL || `TOXIC E-SPORTS <${SMTP_USER}>`,
-    to: SMTP_USER,
-    subject: toOrgSubject,
-    text: toOrgText,
-    replyTo: data.email || undefined,
-  });
+  if (smtpConfigured && transporter) {
+    await transporter.sendMail({
+      from: FROM_EMAIL || `TOXIC E-SPORTS <${SMTP_USER}>`,
+      to: SMTP_USER,
+      subject: toOrgSubject,
+      text: toOrgText,
+      replyTo: data.email || undefined,
+    });
 
-  await transporter.sendMail({
-    from: FROM_EMAIL || `TOXIC E-SPORTS <${SMTP_USER}>`,
-    to: data.email,
-    subject: toUserSubject,
-    text: toUserText,
-    html: toUserHtml,
-  });
+    await transporter.sendMail({
+      from: FROM_EMAIL || `TOXIC E-SPORTS <${SMTP_USER}>`,
+      to: data.email,
+      subject: toUserSubject,
+      text: toUserText,
+      html: toUserHtml,
+    });
+  } else {
+    console.warn('SMTP indisponível: inscrição salva sem envio de e-mail.');
+  }
 
   const now = new Date();
   const row = [
